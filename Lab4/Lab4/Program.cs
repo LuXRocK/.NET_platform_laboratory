@@ -1,4 +1,8 @@
-﻿namespace Lab4;
+﻿using System.Net.Http.Headers;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Lab4;
 
 public class Students { 
     public string StudentName { get; set; } 
@@ -19,6 +23,17 @@ public class Students {
         return stulist; 
     } 
 }
+public class Item_mast
+{
+    public int Id { get; set; }
+    public string Descr { get; set; }
+}
+public class Purchase
+{
+    public int No { get; set; }
+    public int Id { get; set; }
+    public int Qty { get; set; }
+}
 public class HelperFunctions
 {
     public static void PrintArray(IEnumerable<int> array)
@@ -31,6 +46,13 @@ public class HelperFunctions
     public static void PrintArray(IEnumerable<string> array)
     {
         foreach (string t in array)
+        {
+            Console.WriteLine(t.ToString());
+        }
+    }
+    public static void PrintArray(IEnumerable<char> array)
+    {
+        foreach (char t in array)
         {
             Console.WriteLine(t.ToString());
         }
@@ -69,9 +91,9 @@ public class HelperFunctions
         return numbers;
     }
 
-    public static int? SingleIntFromUser()
+    public static int SingleIntFromUser()
     {
-        int? filter = null;
+        int filter;
         while (true)
         {
             Console.WriteLine("Enter a value to filter the list.");
@@ -88,6 +110,7 @@ public class HelperFunctions
         }
         return filter;
     }
+
 
     public static string? StringFromUser()
     {
@@ -391,6 +414,254 @@ public class Solution
             Console.WriteLine($"Student ID: {student.StudentId}, student name: {student.StudentName}, student score: {student.GroupPoint}");
         }
     }
+
+    public static void Zad16()
+    {
+        Console.WriteLine("Zad16: Group by extensions.");
+        string[] arr1 = { "a.erc", "b.txt", "c.ldd", "d.pdf", "e.PDF", "a.pdf", "b.xml", "z.txt", "zzz.doc" };
+
+        var groupedByExtension = from elem in arr1
+                                 group elem by elem.Substring(elem.IndexOf(".") + 1).ToLower() into g
+                                 select (Extention: g.Key, Count: g.Count());
+
+        Console.WriteLine("Original array:");
+        HelperFunctions.PrintArray(arr1);
+        Console.WriteLine("Sorted by extention and counted how many of each extention occur");
+
+        foreach (var elem in groupedByExtension)
+        {
+            Console.WriteLine($"Extention: {elem.Extention}, Count: {elem.Count}");
+        }
+    }
+
+    public static void Zad17()
+    {
+        Console.WriteLine("Zad17: Remove element from list.");
+        List<int> arr1 = new List<int>(){ 5, 1, 9, 2, 3, 7, 4, 5, 6, 8, 7, 6, 3, 4, 5, 2 };
+        Console.WriteLine("Original list:");
+        HelperFunctions.PrintArray(arr1);
+
+        while(true)
+        {
+            Console.WriteLine("Which element do you want to remove? (Removes the first matching element)");
+            int elem = HelperFunctions.SingleIntFromUser();
+            if(arr1.IndexOf(elem) == -1)
+            {
+                Console.WriteLine("No such element in the list");
+            }
+            else
+            {
+                arr1.Remove(elem);
+                Console.WriteLine("List after removal:");
+                HelperFunctions.PrintArray(arr1);
+            }
+            if(arr1.Count <= 0)
+            {
+                Console.WriteLine("Removed all elements from the list");
+                break;
+            }
+            if(!HelperFunctions.AskYesNo("Do you want to continue removing?"))
+            {
+                break;
+            }
+        }
+    }
+    public static void Zad18()
+    {
+        Console.WriteLine("Zad18: Perform cartesian product on 2 arrays.");
+        char[] charset1 = { 'A', 'B', 'C', 'D' }; 
+        int[] numset1 = { 1, 2, 3, 4 };
+        Console.WriteLine("Array one:");
+        HelperFunctions.PrintArray(charset1);
+        Console.WriteLine("Array two:");
+        HelperFunctions.PrintArray(numset1);
+
+        var product = from first in charset1
+                      from second in numset1
+                      select new { first, second };
+
+        foreach(var prod in product)
+        {
+            Console.WriteLine(prod);
+        }
+
+    }
+
+    public static void Zad19()
+    {
+        Console.WriteLine("Zad19: Perform inner join");
+        List<Item_mast> itemlist = new List<Item_mast> 
+        { 
+            new Item_mast { Id = 1, Descr = "A  " }, 
+            new Item_mast { Id = 2, Descr = "B" }, 
+            new Item_mast { Id = 3, Descr = "C" }, 
+            new Item_mast { Id = 4, Descr = "D" }, 
+            new Item_mast { Id = 5, Descr = "E" } 
+        };
+
+        List<Purchase> purchlist = new List<Purchase> 
+        { 
+            new Purchase { No = 100, Id = 3, Qty = 55 }, 
+            new Purchase { No = 101, Id = 2, Qty = 44 }, 
+            new Purchase { No = 102, Id = 3, Qty = 555 }, 
+            new Purchase { No = 103, Id = 4, Qty = 33 }, 
+            new Purchase { No = 104, Id = 3, Qty = 33 },
+            new Purchase { No = 105, Id = 4, Qty = 44 }, 
+            new Purchase { No = 106, Id = 1, Qty = 343 } 
+        };
+
+        Console.Write("Here is the Item_mast List : ");
+        foreach (var item in itemlist)
+        {
+            Console.WriteLine(
+                "Item Id: {0}, Description: {1}",
+                item.Id,
+                item.Descr);
+        }
+
+        Console.Write("\nHere is the Purchase List : ");
+        foreach (var item in purchlist)
+        {
+            Console.WriteLine(
+                "Invoice No: {0}, Item Id : {1},  Quantity : {2}",
+                item.No,
+                item.Id,
+                item.Qty);
+        }
+
+        var innerJoin = from item in itemlist
+                        join purch in purchlist on item.Id equals purch.Id
+                        select new
+                        {
+                            itid = item.Id,
+                            itdes = item.Descr,
+                            prqty = purch.Qty
+                        };
+        Console.WriteLine("Item ID\t\tItem Name\tPurchase Quantity");
+        foreach (var data in innerJoin)
+        {
+            Console.WriteLine(data.itid + "\t\t" + data.itdes + "\t\t" + data.prqty);
+        }
+    }
+
+    public static void Zad20()
+    {
+        Console.WriteLine("Zad20: Perform left join");
+        List<Item_mast> itemlist = new List<Item_mast>
+        {
+            new Item_mast { Id = 1, Descr = "A  " },
+            new Item_mast { Id = 2, Descr = "B" },
+            new Item_mast { Id = 3, Descr = "C" },
+            new Item_mast { Id = 4, Descr = "D" },
+            new Item_mast { Id = 5, Descr = "E" }
+        };
+
+        List<Purchase> purchlist = new List<Purchase>
+        {
+            new Purchase { No = 100, Id = 3, Qty = 55 },
+            new Purchase { No = 101, Id = 2, Qty = 44 },
+            new Purchase { No = 102, Id = 3, Qty = 555 },
+            new Purchase { No = 103, Id = 4, Qty = 33 },
+            new Purchase { No = 104, Id = 3, Qty = 33 },
+            new Purchase { No = 105, Id = 4, Qty = 44 },
+            new Purchase { No = 106, Id = 1, Qty = 343 }
+        };
+
+        Console.Write("Here is the Item_mast List : ");
+        foreach (var item in itemlist)
+        {
+            Console.WriteLine(
+                "Item Id: {0}, Description: {1}",
+                item.Id,
+                item.Descr);
+        }
+
+        Console.Write("\nHere is the Purchase List : ");
+        foreach (var item in purchlist)
+        {
+            Console.WriteLine(
+                "Invoice No: {0}, Item Id : {1},  Quantity : {2}",
+                item.No,
+                item.Id,
+                item.Qty);
+        }
+        var leftOuterJoin = from itm in itemlist
+                            join prch in purchlist
+                            on itm.Id equals prch.Id
+                            into a
+                            from b in a.DefaultIfEmpty(new Purchase())
+                            select new
+                            {
+                                itid = itm.Id,
+                                itdes = itm.Descr,
+                                prqty = b.Qty
+                            };
+        Console.WriteLine("Item ID\t\tItem Name\tPurchase Quantity");
+        foreach (var data in leftOuterJoin)
+        {
+            // Displaying ItemId, ItemDes, and PurQty after the left outer join operation
+            Console.WriteLine(data.itid + "\t\t" + data.itdes + "\t\t" + data.prqty);
+        }
+    }
+    public static void Zad21()
+    {
+        Console.WriteLine("Zad19: Perform right join");
+        List<Item_mast> itemlist = new List<Item_mast>
+        {
+            new Item_mast { Id = 1, Descr = "A  " },
+            new Item_mast { Id = 2, Descr = "B" },
+            new Item_mast { Id = 3, Descr = "C" },
+            new Item_mast { Id = 4, Descr = "D" },
+            new Item_mast { Id = 5, Descr = "E" }
+        };
+
+        List<Purchase> purchlist = new List<Purchase>
+        {
+            new Purchase { No = 100, Id = 3, Qty = 55 },
+            new Purchase { No = 101, Id = 2, Qty = 44 },
+            new Purchase { No = 102, Id = 3, Qty = 555 },
+            new Purchase { No = 103, Id = 4, Qty = 33 },
+            new Purchase { No = 104, Id = 3, Qty = 33 },
+            new Purchase { No = 105, Id = 4, Qty = 44 },
+            new Purchase { No = 106, Id = 1, Qty = 343 }
+        };
+
+        Console.Write("Here is the Item_mast List : ");
+        foreach (var item in itemlist)
+        {
+            Console.WriteLine(
+                "Item Id: {0}, Description: {1}",
+                item.Id,
+                item.Descr);
+        }
+
+        Console.Write("\nHere is the Purchase List : ");
+        foreach (var item in purchlist)
+        {
+            Console.WriteLine(
+                "Invoice No: {0}, Item Id : {1},  Quantity : {2}",
+                item.No,
+                item.Id,
+                item.Qty);
+        }
+        var rightOuterJoin = from p in purchlist
+                             join i in itemlist
+                             on p.Id equals i.Id
+                             into a
+                             from b in a.DefaultIfEmpty()
+                             select new
+                             {
+                                 itid = b.Id,
+                                 itdes = b.Descr,
+                                 prqty = p.Qty
+                             };
+        Console.WriteLine("Item ID\t\tItem Name\tPurchase Quantity");
+        foreach (var data in rightOuterJoin)
+        {
+            // Displaying ItemId, ItemDes, and PurQty after the right outer join operation
+            Console.WriteLine(data.itid + "\t\t" + data.itdes + "\t\t" + data.prqty);
+        }
+    }
 }
 
 public class Program
@@ -461,22 +732,22 @@ public class Program
                         Solution.Zad15();
                         break;
                     case 16:
-                        Console.WriteLine("Not yet implemented");
+                        Solution.Zad16();
                         break;
                     case 17:
-                        Console.WriteLine("Not yet implemented");
+                        Solution.Zad17();
                         break;
                     case 18:
-                        Console.WriteLine("Not yet implemented");
+                        Solution.Zad18();
                         break;
                     case 19:
-                        Console.WriteLine("Not yet implemented");
+                        Solution.Zad19();
                         break;
                     case 20:
-                        Console.WriteLine("Not yet implemented");
+                        Solution.Zad20();
                         break;
                     case 21:
-                        Console.WriteLine("Not yet implemented");
+                        Solution.Zad21();
                         break;
                     case 22:
                         running = false;
